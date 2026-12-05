@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   const _T = (typeof self !== 'undefined' && self._T) || (s => s);
-  const VERSION = '2.19.2';
+  const VERSION = '2.19.3';
   const cep = root.__adobe_cep__;
   const isMac = /Mac/i.test(navigator.platform || '');
 

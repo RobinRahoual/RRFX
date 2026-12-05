@@ -194,9 +194,22 @@
     }
     // Décompression par tar (fourni avec Windows 10+ et macOS : .zip, .tar.gz, .tar.bz2, .whl).
     function extract(archive, dir) {
+      // Windows n'a pas bzip2 : tar.exe échoue sur un .tar.bz2 (modèles de sherpa-onnx). Décompressé ici.
+      if (win() && /\.(tar\.bz2|tbz2?)$/i.test(archive) && root.RRFXBzip2) return extractBz2(archive, dir);
       const tar = win() ? Store.path.join((proc().env || {}).SystemRoot || 'C:\\Windows', 'System32', 'tar.exe') : '/usr/bin/tar';
       mkdir(dir);
       return run(tar, ['-xf', archive, '-C', dir], { label: _T('Décompression') });
+    }
+    async function extractBz2(archive, dir) {
+      mkdir(dir);
+      app.status.phase(_T('Décompression'));
+      const files = root.RRFXBzip2.untar(root.RRFXBzip2.bunzip2(new Uint8Array(Store.fs.readFileSync(archive))));
+      files.forEach(f => {
+        const to = Store.path.join(dir, f.name);
+        if (f.dir) { mkdir(to); return; }
+        mkdir(Store.path.dirname(to));
+        Store.fs.writeFileSync(to, Buffer.from(f.data.buffer, f.data.byteOffset, f.data.byteLength));
+      });
     }
     /* Décompressé à part (même disque), puis déplacé dans dir seulement si tout s'est bien passé :
        une décompression arrêtée ou ratée ne laisse pas un outil (ou un modèle) à moitié là. */
