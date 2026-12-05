@@ -12,6 +12,8 @@ INSTALLATION
    glisse le fichier .command dans la fenetre, puis Entree.
    Encore plus simple, sans rien telecharger a la main (Terminal) :
    curl -fsSL https://raw.githubusercontent.com/RobinRahoual/RRFX/main/installer-mac.sh | sh
+   Windows : si tu lances le script depuis le zip (sans l'extraire) ou
+   sans le dossier RRFX, il telecharge tout seul la derniere version.
    Laisse le dossier RRFX dans le meme dossier que le script : le script
    le COPIE dans le dossier des extensions Adobe (voir plus bas). Une fois
    l'installation terminee, ce dossier telecharge ne sert plus : tu peux
