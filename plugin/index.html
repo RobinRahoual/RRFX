@@ -70,6 +70,54 @@
   </div>
   <div id="modal-root"></div>
 
+  <!-- Filet de securite : si un script ne se charge pas ou plante au demarrage, l'erreur s'affiche
+       dans le panneau au lieu d'un ecran vide (a copier ou a photographier pour le support). -->
+  <script>
+    (function () {
+      var errs = [], box = null;
+      function ready() { var t = document.getElementById('tabs'); return !!(t && t.children.length); }
+      function show() {
+        if (!errs.length || (ready() && !box)) return;
+        if (!box) {
+          box = document.createElement('div');
+          box.style.cssText = 'position:fixed;left:0;right:0;top:0;bottom:0;z-index:99999;overflow:auto;background:#1e1e1e;color:#eee;padding:12px;font:12px/1.4 sans-serif';
+          document.body.appendChild(box);
+        }
+        var ta = document.createElement('textarea');
+        ta.readOnly = true;
+        ta.style.cssText = 'width:100%;height:60%;box-sizing:border-box;background:#111;color:#f88;border:1px solid #844;font:11px/1.4 monospace';
+        ta.value = errs.join('\n') + '\n\n' + navigator.userAgent;
+        box.innerHTML = '<div style="font-weight:700;font-size:14px;margin-bottom:6px">RR FX n\'a pas pu demarrer</div>' +
+          '<div style="margin-bottom:8px">Redemarre Premiere. Si ca persiste, fais une capture de cette fenetre et envoie-la a @robin.rahoual.</div>';
+        box.appendChild(ta);
+      }
+      window.__rrfxBootErrors = errs;
+      window.addEventListener('error', function (e) {
+        var t = e.target;
+        if (t && t !== window && (t.src || t.href)) errs.push('Fichier non charge : ' + (t.src || t.href));
+        else errs.push((e.message || 'erreur') + ' (' + String(e.filename || '').split(/[\\/]/).pop() + ':' + (e.lineno || 0) + ')');
+        show();
+      }, true);
+      window.addEventListener('unhandledrejection', function (e) {
+        errs.push('Promesse rejetee : ' + String((e.reason && (e.reason.stack || e.reason.message)) || e.reason));
+        show();
+      });
+      // Le panneau a fini par demarrer : le bandeau plein ecran devient une barre en bas, fermable.
+      setInterval(function () {
+        if (!box || !ready() || box.getAttribute('data-small')) return;
+        box.setAttribute('data-small', '1');
+        box.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;max-height:35%;overflow:auto;background:#2a1a1a;color:#eee;padding:6px 8px;font:11px/1.4 sans-serif;border-top:1px solid #844';
+        box.innerHTML = '<span style="color:#f88;cursor:pointer;float:right" title="Fermer">x</span>Un module de RR FX a plante au demarrage (le reste fonctionne) : ' +
+          errs[0].replace(/</g, '&lt;');
+        box.firstChild.onclick = function () { box.style.display = 'none'; };
+      }, 500);
+      setTimeout(function () {
+        if (ready() || box) return;
+        if (!errs.length) errs.push('Aucune erreur remontee, mais le panneau ne s\'est pas construit.');
+        show();
+      }, 6000);
+    })();
+  </script>
   <script src="js/i18n-en.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/core.js"></script>
